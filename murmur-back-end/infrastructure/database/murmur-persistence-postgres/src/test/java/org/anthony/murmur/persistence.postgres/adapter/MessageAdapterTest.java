@@ -1,24 +1,35 @@
+
 package org.anthony.murmur.persistence.postgres.adapter;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
 import org.anthony.murmur.messaging.domain.model.Message;
+import org.anthony.murmur.messaging.domain.model.PageQuery;
+import org.anthony.murmur.messaging.domain.model.PageResult;
 import org.anthony.murmur.persistence.postgres.entity.MessageEntity;
 import org.anthony.murmur.persistence.postgres.mapper.MessagePersistenceMapper;
 import org.anthony.murmur.persistence.postgres.repository.MessageJpaRepository;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(MockitoExtension.class)
     class MessageAdapterTest {
@@ -73,7 +84,8 @@ import static org.mockito.ArgumentMatchers.any;
             when(messagePersistenceMapper.toDomain(entity))
                 .thenReturn(expected);
 
-            Optional<Message> result = messageAdapter.findMessageById(messageId);
+            Optional<Message> result =
+                messageAdapter.findMessageById(messageId);
 
             assertTrue(result.isPresent());
             assertEquals(expected, result.get());
@@ -88,14 +100,18 @@ import static org.mockito.ArgumentMatchers.any;
             when(messageJpaRepository.findById(messageId))
                 .thenReturn(Optional.empty());
 
-            Optional<Message> result = messageAdapter.findMessageById(messageId);
+            Optional<Message> result =
+                messageAdapter.findMessageById(messageId);
 
             assertFalse(result.isPresent());
         }
 
         @Test
-        void findMessagesByConversationId_shouldReturnMessages() {
+        void findMessagesByConversationId_shouldReturnPaginatedMessages() {
             UUID conversationId = UUID.randomUUID();
+
+            PageQuery pageQuery = new PageQuery(0, 2);
+            Pageable pageable = PageRequest.of(0, 2);
 
             MessageEntity firstEntity = new MessageEntity();
             MessageEntity secondEntity = new MessageEntity();
@@ -105,7 +121,7 @@ import static org.mockito.ArgumentMatchers.any;
                 UUID.randomUUID(),
                 conversationId,
                 "First message",
-                1000L
+                2000L
             );
 
             Message secondMessage = new Message(
@@ -113,12 +129,21 @@ import static org.mockito.ArgumentMatchers.any;
                 UUID.randomUUID(),
                 conversationId,
                 "Second message",
-                2000L
+                1000L
             );
 
-            when(messageJpaRepository.findAllByConversationIdOrderByTimestampDesc(
-                conversationId
-            )).thenReturn(List.of(firstEntity, secondEntity));
+            Page<MessageEntity> entityPage = new PageImpl<>(
+                List.of(firstEntity, secondEntity),
+                pageable,
+                5
+            );
+
+            when(messageJpaRepository
+                 .findAllByConversationIdOrderByTimestampDesc(
+                     conversationId,
+                     pageable
+                 ))
+                .thenReturn(entityPage);
 
             when(messagePersistenceMapper.toDomain(firstEntity))
                 .thenReturn(firstMessage);
@@ -126,26 +151,59 @@ import static org.mockito.ArgumentMatchers.any;
             when(messagePersistenceMapper.toDomain(secondEntity))
                 .thenReturn(secondMessage);
 
-            List<Message> result = messageAdapter.findMessagesByConversationId(conversationId);
+            PageResult<Message> result =
+                messageAdapter.findMessagesByConversationId(
+                    conversationId,
+                    pageQuery
+                );
 
+            assertEquals(2, result.content().size());
+            assertEquals(firstMessage, result.content().get(0));
+            assertEquals(secondMessage, result.content().get(1));
+
+            assertEquals(0, result.page());
             assertEquals(2, result.size());
-            assertEquals(firstMessage, result.get(0));
-            assertEquals(secondMessage, result.get(1));
+            assertEquals(5, result.totalElements());
+            assertEquals(3, result.totalPages());
+
+            verify(messageJpaRepository)
+                .findAllByConversationIdOrderByTimestampDesc(
+                    conversationId,
+                    pageable
+                );
 
             verify(messagePersistenceMapper).toDomain(firstEntity);
             verify(messagePersistenceMapper).toDomain(secondEntity);
         }
 
         @Test
-        void findMessagesByConversationId_shouldReturnEmptyList_whenNoMessagesExist() {
+        void findMessagesByConversationId_shouldReturnEmptyPage_whenNoMessagesExist() {
             UUID conversationId = UUID.randomUUID();
 
-            when(messageJpaRepository.findAllByConversationIdOrderByTimestampDesc(
-                conversationId
-            )).thenReturn(List.of());
+            PageQuery pageQuery = new PageQuery(0, 50);
+            Pageable pageable = PageRequest.of(0, 50);
 
-            List<Message> result = messageAdapter.findMessagesByConversationId(conversationId);
+            Page<MessageEntity> emptyPage = new PageImpl<>(
+                List.of(),
+                pageable,
+                0
+            );
 
-            assertTrue(result.isEmpty());
+            when(messageJpaRepository
+                 .findAllByConversationIdOrderByTimestampDesc(
+                     conversationId,
+                     pageable
+                 ))
+                .thenReturn(emptyPage);
+
+            PageResult<Message> result =
+                messageAdapter.findMessagesByConversationId(
+                    conversationId,
+                    pageQuery
+                );
+
+            assertTrue(result.content().isEmpty());
+            assertEquals(0, result.totalElements());
+            assertEquals(0, result.totalPages());
         }
     }

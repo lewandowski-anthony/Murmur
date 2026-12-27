@@ -22,14 +22,12 @@ class ConversationTest {
 
         Conversation conversation = new Conversation(
             participantIds,
-            messages,
             conversationId,
             createdBy,
             createdAt
         );
 
         assertEquals(participantIds, conversation.participantIds());
-        assertEquals(messages, conversation.messages());
         assertEquals(conversationId, conversation.conversationId());
         assertEquals(createdBy, conversation.createdBy());
         assertEquals(createdAt, conversation.createdAt());
@@ -40,7 +38,7 @@ class ConversationTest {
         assertThrows(
             ConversationException.class,
             () -> new Conversation(
-                null, List.of(), UUID.randomUUID().toString(),
+                null, UUID.randomUUID().toString(),
                 UUID.randomUUID(), Instant.now()
             )
         );
@@ -51,18 +49,7 @@ class ConversationTest {
         assertThrows(
             ConversationException.class,
             () -> new Conversation(
-                List.of(), List.of(), UUID.randomUUID().toString(),
-                UUID.randomUUID(), Instant.now()
-            )
-        );
-    }
-
-    @Test
-    void shouldThrowExceptionWhenMessagesAreNull() {
-        assertThrows(
-            ConversationException.class,
-            () -> new Conversation(
-                List.of(UUID.randomUUID()), null, UUID.randomUUID().toString(),
+                List.of(), UUID.randomUUID().toString(),
                 UUID.randomUUID(), Instant.now()
             )
         );
@@ -73,7 +60,7 @@ class ConversationTest {
         assertThrows(
             ConversationException.class,
             () -> new Conversation(
-                List.of(UUID.randomUUID()), List.of(), null,
+                List.of(UUID.randomUUID()),null,
                 UUID.randomUUID(), Instant.now()
             )
         );
@@ -84,7 +71,7 @@ class ConversationTest {
         assertThrows(
             ConversationException.class,
             () -> new Conversation(
-                List.of(UUID.randomUUID()), List.of(), "   ",
+                List.of(UUID.randomUUID()), "   ",
                 UUID.randomUUID(), Instant.now()
             )
         );

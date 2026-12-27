@@ -2,6 +2,7 @@ package org.anthony.murmur.persistence.postgres.adapter;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -64,5 +65,12 @@ public class ConversationAdapter implements ConversationOutputPort {
         ConversationEntity saved = conversationJpaRepository.save(entity);
 
         return conversationPersistenceMapper.toDomain(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Conversation> findConversationById(UUID conversationId) {
+        return conversationJpaRepository.findById(conversationId)
+            .map(conversationPersistenceMapper::toDomain);
     }
 }

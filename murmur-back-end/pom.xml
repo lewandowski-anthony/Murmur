@@ -26,6 +26,7 @@
 
     <modules>
         <module>core/murmur-messaging</module>
+        <module>apis/murmur-rest-api</module>
         <module>infrastructure/database/murmur-persistence-postgres</module>
     </modules>
 
@@ -96,6 +97,12 @@
             <dependency>
                 <groupId>org.anthony.murmur</groupId>
                 <artifactId>murmur-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.anthony.murmur</groupId>
+                <artifactId>murmur-persistence-postgres</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

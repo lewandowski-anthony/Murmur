@@ -4,12 +4,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.anthony.murmur.messaging.domain.model.Message;
+import org.anthony.murmur.messaging.domain.model.PageQuery;
+import org.anthony.murmur.messaging.domain.model.PageResult;
 
 public interface MessageOutputPort {
 
-    void saveMessage(Message message);
+    Message saveMessage(Message message);
 
     Optional<Message> findMessageById(UUID messageId);
 
-    List<Message> findMessagesByConversationId(UUID conversationId);
+    PageResult<Message> findMessagesByConversationId(
+        UUID conversationId,
+        PageQuery pageQuery
+    );
 }

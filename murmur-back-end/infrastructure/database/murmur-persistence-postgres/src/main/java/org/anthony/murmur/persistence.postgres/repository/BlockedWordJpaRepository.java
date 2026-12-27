@@ -11,9 +11,7 @@ import org.springframework.stereotype.Repository;
 public interface BlockedWordJpaRepository
         extends JpaRepository<BlockedWordEntity, UUID> {
 
-    List<BlockedWordEntity> findAllByLanguage(String language);
-
-    Optional<BlockedWordEntity> findByWordAndLanguage(String word);
+    Optional<BlockedWordEntity> findByWord(String word);
 
     boolean existsByWordIgnoreCase(String word);
 }

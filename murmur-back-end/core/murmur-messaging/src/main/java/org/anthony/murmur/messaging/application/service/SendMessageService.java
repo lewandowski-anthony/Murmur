@@ -22,7 +22,7 @@ public class SendMessageService implements SendMessageUseCase {
     private final MessageModerationUseCase moderationUseCase;
 
     @Override
-    public void sendMessage(UUID senderId, UUID conversationId, String content) {
+    public Message sendMessage(UUID senderId, UUID conversationId, String content) {
 
         if (!userMessageRepository.senderExists(senderId)) {
             throw new MessageException("Recipient does not exist");
@@ -42,6 +42,6 @@ public class SendMessageService implements SendMessageUseCase {
         }
 
         Message message = new Message(senderId, conversationId, content);
-        messageOutputPort.saveMessage(message);
+        return messageOutputPort.saveMessage(message);
     }
 }
