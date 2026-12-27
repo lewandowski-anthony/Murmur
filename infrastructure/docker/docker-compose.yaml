@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: murmur-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: murmur
+      POSTGRES_USER: murmur
+      POSTGRES_PASSWORD: murmur
+    ports:
+    - "5432:5432"
+    volumes:
+    - murmur-postgres-data:/var/lib/postgresql
+
+volumes:
+  murmur-postgres-data:
