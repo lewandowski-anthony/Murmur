@@ -10,9 +10,6 @@ public record SendMessageRequest(
     @NotNull
     UUID senderId,
 
-    @NotNull
-    UUID conversationId,
-
     @NotBlank
     @Size(max = 10000)
     String content

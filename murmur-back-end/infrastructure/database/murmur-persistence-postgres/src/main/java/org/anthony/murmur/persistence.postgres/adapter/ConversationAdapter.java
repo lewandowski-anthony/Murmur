@@ -11,6 +11,7 @@ import org.anthony.murmur.messaging.application.port.out.ConversationOutputPort;
 import org.anthony.murmur.messaging.domain.model.Conversation;
 import org.anthony.murmur.persistence.postgres.entity.ConversationEntity;
 import org.anthony.murmur.persistence.postgres.entity.UserEntity;
+import org.anthony.murmur.persistence.postgres.exception.ConversationNotFoundException;
 import org.anthony.murmur.persistence.postgres.mapper.ConversationPersistenceMapper;
 import org.anthony.murmur.persistence.postgres.repository.ConversationJpaRepository;
 import org.anthony.murmur.persistence.postgres.repository.UserJpaRepository;
@@ -55,6 +56,9 @@ public class ConversationAdapter implements ConversationOutputPort {
         Set<UserEntity> participants = userJpaRepository.findAllById(participantIds)
             .stream()
             .collect(Collectors.toSet());
+
+        participants.add(userJpaRepository.findById(creatorId)
+            .orElseThrow(() -> new ConversationNotFoundException("Creator not found")));
 
         ConversationEntity entity = new ConversationEntity();
         entity.setId(UUID.randomUUID());
